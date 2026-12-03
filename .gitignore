@@ -1,0 +1,27 @@
+# Virtual environments
+.venv/
+venv/
+
+# Dependencies & build outputs
+node_modules/
+vendor/
+dist/
+build/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables & logs
+.env
+.env.*
+!.env.example
+*.log
+
+# OS artifacts
+.DS_Store
+Thumbs.db

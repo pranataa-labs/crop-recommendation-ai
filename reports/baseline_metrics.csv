@@ -1,0 +1,2 @@
+model,accuracy,n_train,n_test,random_state
+RandomForestClassifier,0.9954545454545455,1760,440,42

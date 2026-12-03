@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Praktikum Modul 3 - Crop Recommendation AI</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 17mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.5;
+    font-size: 10.5pt;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    border-bottom: 2.5px solid #1e3a8a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .header .kicker {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1e3a8a;
+    margin-bottom: 3px;
+  }
+  .header h1 {
+    font-size: 16pt;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+    line-height: 1.25;
+  }
+  .header .sub {
+    font-size: 10pt;
+    color: #475569;
+    margin: 0;
+  }
+  h2 {
+    font-size: 12pt;
+    color: #1e3a8a;
+    margin: 16px 0 6px 0;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #cbd5e1;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p, li { margin: 5px 0; text-align: justify; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 9.5pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    text-align: left;
+  }
+  th {
+    background: #eff6ff;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  .num td:not(:first-child):not(:nth-child(2)),
+  .num th:not(:first-child):not(:nth-child(2)) {
+    text-align: right;
+  }
+  .meta td:first-child {
+    width: 165px;
+    font-weight: 600;
+    background: #f8fafc;
+  }
+  .fig {
+    text-align: center;
+    margin: 10px 0 14px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .fig img {
+    max-width: 94%;
+    max-height: 105mm;
+    width: auto;
+    height: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 3px;
+    background: #ffffff;
+  }
+  .fig-tall img {
+    max-height: 135mm;
+  }
+  .fig-cap {
+    font-size: 9pt;
+    color: #475569;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9pt;
+    color: #0f172a;
+  }
+  .metrics-grid {
+    display: flex;
+    gap: 10px;
+    margin: 8px 0 12px 0;
+    break-inside: avoid;
+  }
+  .metric-card {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #1e3a8a;
+    border-radius: 4px;
+    padding: 7px 10px;
+    background: #f8fafc;
+  }
+  .metric-card .lbl { font-size: 8.5pt; color: #475569; }
+  .metric-card .val { font-size: 13pt; font-weight: 700; color: #0f172a; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="kicker">Laporan Praktikum Data Science — Modul 3</div>
+  <h1>Load Dataset, Eksplorasi Data, dan Preprocessing</h1>
+  <p class="sub">Proyek: Crop Recommendation AI (<code>crop_recommendation.csv</code>)</p>
+</div>
+
+<table class="meta">
+  <tr><td>Nama Mahasiswa</td><td>[ISI NAMA LENGKAP]</td></tr>
+  <tr><td>NIM</td><td>[ISI NIM]</td></tr>
+  <tr><td>Kelas / Program Studi</td><td>[ISI KELAS / PRODI]</td></tr>
+  <tr><td>Lingkungan Eksekusi</td><td>Ubuntu 24.04.5 LTS (WSL2) — Python 3.12.3 (<code>.venv</code>)</td></tr>
+  <tr><td>Notebook</td><td><code>notebooks/03_Loading_Data_EDA_Preprocessing.ipynb</code></td></tr>
+</table>
+
+<h2>1. Ringkasan Dataset &amp; Pemeriksaan Awal (Tugas 1 &amp; 2)</h2>
+<p>Dataset <code>crop_recommendation.csv</code> memiliki dimensi <strong>2.200 baris &times; 8 kolom</strong>, terdiri dari <strong>7 fitur prediktor numerik</strong> (<code>N</code>, <code>P</code>, <code>K</code> bertipe <code>int64</code>; <code>temperature</code>, <code>humidity</code>, <code>ph</code>, <code>rainfall</code> bertipe <code>float64</code>) dan <strong>1 kolom target</strong> bernama <code>label</code> (bertipe string) dengan <strong>22 kelas tanaman</strong>.</p>
+<p>Pemeriksaan lima baris pertama (<code>df.head()</code>) dan lima baris terakhir (<code>df.tail()</code>) bertujuan memastikan file CSV terbaca utuh tanpa pergeseran kolom maupun karakter rusak. Lima baris pertama menampilkan data kelas <code>rice</code>, sedangkan lima baris terakhir menampilkan data kelas <code>coffee</code>.</p>
+
+<h2>2. Tipe Data &amp; Statistik Deskriptif (Tugas 3)</h2>
+<table class="num">
+  <thead>
+    <tr><th>Fitur</th><th>Tipe Data</th><th>Mean</th><th>Std</th><th>Min</th><th>Median (50%)</th><th>Max</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>N</td><td>int64</td><td>50.55</td><td>36.92</td><td>0.00</td><td>37.00</td><td>140.00</td></tr>
+    <tr><td>P</td><td>int64</td><td>53.36</td><td>32.99</td><td>5.00</td><td>51.00</td><td>145.00</td></tr>
+    <tr><td>K</td><td>int64</td><td>48.15</td><td>50.65</td><td>5.00</td><td>32.00</td><td>205.00</td></tr>
+    <tr><td>temperature</td><td>float64</td><td>25.62</td><td>5.06</td><td>8.83</td><td>25.60</td><td>43.68</td></tr>
+    <tr><td>humidity</td><td>float64</td><td>71.48</td><td>22.26</td><td>14.26</td><td>80.47</td><td>99.98</td></tr>
+    <tr><td>ph</td><td>float64</td><td>6.47</td><td>0.77</td><td>3.50</td><td>6.43</td><td>9.94</td></tr>
+    <tr><td>rainfall</td><td>float64</td><td>103.46</td><td>54.96</td><td>20.21</td><td>94.87</td><td>298.56</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Distribusi Kelas &amp; Pemeriksaan Kualitas Data (Tugas 4 &amp; 5)</h2>
+<p>Dataset memiliki <strong>22 kelas tanaman</strong> dengan jumlah masing-masing tepat <strong>100 sampel</strong> (proporsi 4,55% per kelas), sehingga distribusi target <strong>seimbang sempurna</strong>. Berdasarkan pemeriksaan kualitas data, tidak ditemukan <em>missing value</em> maupun baris duplikat.</p>
+
+<table>
+  <thead>
+    <tr><th>Pemeriksaan Kualitas Data</th><th>Hasil</th><th>Keterangan</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Missing Value (seluruh 8 kolom)</td><td>0 (0,0%)</td><td>Tidak ada nilai kosong pada seluruh 2.200 baris</td></tr>
+    <tr><td>Baris Duplikat (<code>df.duplicated().sum()</code>)</td><td>0 baris</td><td>Seluruh baris unik</td></tr>
+    <tr><td>Jumlah Kelas Target (<code>label</code>)</td><td>22 kelas</td><td>Masing-masing kelas berjumlah tepat 100 baris</td></tr>
+  </tbody>
+</table>
+
+<div class="fig">
+  <img src="figures/fig_1.png" alt="Distribusi Kelas Tanaman">
+  <div class="fig-cap">Gambar 1. Distribusi jumlah sampel untuk 22 kelas tanaman (seimbang: 100 sampel/kelas).</div>
+</div>
+
+<h2>4. Eksplorasi Visual &amp; Analisis Outlier IQR (Tugas 6 &amp; 7)</h2>
+<div class="fig">
+  <img src="figures/fig_2.png" alt="Histogram Distribusi Fitur Numerik">
+  <div class="fig-cap">Gambar 2. Histogram distribusi ketujuh fitur numerik.</div>
+</div>
+
+<div class="fig">
+  <img src="figures/fig_3.png" alt="Heatmap Korelasi Antarfitur">
+  <div class="fig-cap">Gambar 3. Heatmap korelasi linear antarfitur numerik.</div>
+</div>
+
+<p><strong>Tiga pengamatan utama dari visualisasi:</strong></p>
+<ol>
+  <li>Pasangan fitur dengan korelasi linear terkuat adalah <code>P</code> dan <code>K</code> (<code>r = 0,74</code>), sedangkan korelasi antarfitur lain cenderung lemah hingga sedang (misalnya <code>N</code> dan <code>P</code> sebesar <code>-0,23</code>, serta <code>temperature</code> dan <code>humidity</code> sebesar <code>0,21</code>).</li>
+  <li>Fitur <code>K</code> dan <code>rainfall</code> berdistribusi miring ke kanan (<em>right-skewed</em>) karena adanya kelompok tanaman dengan kebutuhan kalium atau curah hujan tinggi.</li>
+  <li>Fitur <code>ph</code> memiliki sebaran paling simetris dan terpusat di rentang netral-asam lemah (~6,0–7,0).</li>
+</ol>
+
+<table class="num">
+  <thead>
+    <tr><th>Fitur</th><th>Skala</th><th>Batas Bawah IQR</th><th>Batas Atas IQR</th><th>Indikasi Outlier</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>N</td><td>int64</td><td>-73.88</td><td>179.13</td><td>0</td></tr>
+    <tr><td>P</td><td>int64</td><td>-32.00</td><td>128.00</td><td>138</td></tr>
+    <tr><td>K</td><td>int64</td><td>-23.50</td><td>92.50</td><td>200</td></tr>
+    <tr><td>temperature</td><td>float64</td><td>14.08</td><td>37.25</td><td>86</td></tr>
+    <tr><td>humidity</td><td>float64</td><td>15.73</td><td>134.48</td><td>30</td></tr>
+    <tr><td>ph</td><td>float64</td><td>4.54</td><td>8.35</td><td>57</td></tr>
+    <tr><td>rainfall</td><td>float64</td><td>-25.02</td><td>213.84</td><td>100</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Keputusan Penanganan Outlier (Contoh Fitur <code>K</code>):</strong> Fitur <code>K</code> memiliki 200 nilai di atas batas atas IQR (92,50), hingga nilai maksimum 205. Nilai ekstrem tersebut bukan kesalahan pencatatan, melainkan karakteristik agronomis alami dari tanaman tertentu (seperti <code>apple</code> dan <code>grapes</code>) yang memang memerlukan kadar kalium tinggi. Oleh karena itu, nilai outlier tersebut <strong>dipertahankan</strong> agar model tetap mengenali pola tanaman tersebut.</p>
+
+<h2>5. Pemisahan Fitur-Target &amp; Train-Test Split (Tugas 8)</h2>
+<p>Kolom <code>label</code> dipisahkan dari <code>X</code> untuk mencegah <em>data leakage</em>, karena target tidak boleh menjadi fitur masukan saat pelatihan. Pembagian dataset menggunakan <code>train_test_split</code> dengan rasio <strong>80:20</strong> (<code>test_size=0.20</code>, <code>random_state=42</code>, <code>stratify=y</code>) menghasilkan <strong>1.760 baris data latih</strong> dan <strong>440 baris data uji</strong>. Parameter <code>stratify=y</code> memastikan proporsi setiap kelas tetap seimbang (~4,5% atau 20 sampel per kelas pada data uji).</p>
+
+<h2>6. Evaluasi Model Baseline Random Forest (Tugas 9 &amp; 10)</h2>
+<div class="metrics-grid">
+  <div class="metric-card"><div class="lbl">Accuracy</div><div class="val">0.9955 (99,55%)</div></div>
+  <div class="metric-card"><div class="lbl">Precision (Macro Avg)</div><div class="val">0.9957</div></div>
+  <div class="metric-card"><div class="lbl">Recall (Macro Avg)</div><div class="val">0.9955</div></div>
+  <div class="metric-card"><div class="lbl">F1-Score (Macro Avg)</div><div class="val">0.9955</div></div>
+</div>
+
+<div class="fig fig-tall">
+  <img src="figures/fig_4.png" alt="Confusion Matrix Random Forest">
+  <div class="fig-cap">Gambar 4. Confusion matrix model baseline Random Forest pada 440 data uji.</div>
+</div>
+
+<p><strong>Interpretasi Confusion Matrix:</strong> Model <code>RandomForestClassifier</code> memprediksi <strong>438 dari 440</strong> sampel uji secara tepat. Sebanyak <strong>20 dari 22 kelas</strong> mencapai precision, recall, dan F1-score <strong>1,00</strong> (20/20 benar). Hanya terdapat <strong>2 kesalahan prediksi</strong>: 1 sampel <code>blackgram</code> terprediksi sebagai <code>maize</code>, dan 1 sampel <code>rice</code> terprediksi sebagai <code>jute</code> (disebabkan kemiripan profil lingkungan seperti curah hujan dan kelembapan tinggi).</p>
+
+</body>
+</html>
