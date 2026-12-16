@@ -1,0 +1,40 @@
+{
+  "dataset": "data/raw/crop_recommendation.csv",
+  "features": [
+    "N",
+    "P",
+    "K",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall"
+  ],
+  "target": "label",
+  "base_model_selected_from_module4": "Random Forest",
+  "selection_metric": "f1_macro",
+  "cv": {
+    "strategy": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "best_params": {
+    "model__max_depth": null,
+    "model__min_samples_leaf": 1,
+    "model__min_samples_split": 5,
+    "model__n_estimators": 200
+  },
+  "best_cv_f1_macro": 0.9960020459336991,
+  "test_metrics": {
+    "selected_model": "Random Forest",
+    "best_cv_f1_macro": 0.9960020459336991,
+    "accuracy": 0.9954545454545455,
+    "precision_macro": 0.9956709956709957,
+    "recall_macro": 0.9954545454545454,
+    "f1_macro": 0.9954517027687758,
+    "n_train": 1760,
+    "n_test": 440,
+    "random_state": 42
+  },
+  "warning": "Test set is only for final evaluation; do not tune against test results."
+}

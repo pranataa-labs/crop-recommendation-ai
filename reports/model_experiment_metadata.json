@@ -1,0 +1,36 @@
+{
+  "dataset": "data/raw/crop_recommendation.csv",
+  "features": [
+    "N",
+    "P",
+    "K",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall"
+  ],
+  "target": "label",
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratify": true
+  },
+  "cross_validation": {
+    "strategy": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "selection_metric": "f1_macro_mean",
+  "selected_model": "Random Forest",
+  "test_metrics": {
+    "selected_model": "Random Forest",
+    "accuracy": 0.9954545454545455,
+    "precision_macro": 0.9956709956709957,
+    "recall_macro": 0.9954545454545454,
+    "f1_macro": 0.9954517027687758,
+    "n_train": 1760,
+    "n_test": 440,
+    "random_state": 42
+  }
+}
