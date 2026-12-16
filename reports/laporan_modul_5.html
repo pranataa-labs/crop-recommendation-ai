@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>Laporan Praktikum Modul 5</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #1e293b; line-height: 1.5; font-size: 10.5pt; margin: 0; padding: 0; }
+  .header { border-bottom: 2.5px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; }
+  .header .kicker { font-size: 9pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1e3a8a; margin-bottom: 3px; }
+  .header h1 { font-size: 16pt; color: #0f172a; margin: 0 0 4px 0; line-height: 1.25; }
+  .header .sub { font-size: 10pt; color: #475569; margin: 0; }
+  h2 { font-size: 12pt; color: #1e3a8a; margin: 16px 0 6px 0; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; break-after: avoid; }
+  p, li { margin: 5px 0; text-align: justify; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; font-size: 9.2pt; break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+  th { background: #eff6ff; color: #0f172a; font-weight: 600; }
+  .num td:not(:first-child), .num th:not(:first-child) { text-align: right; }
+  .meta td:first-child { width: 165px; font-weight: 600; background: #f8fafc; }
+  .fig { text-align: center; margin: 10px 0 14px 0; break-inside: avoid; }
+  .fig img { max-width: 94%; max-height: 115mm; width: auto; height: auto; border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px; background: #fff; }
+  .fig-tall img { max-height: 135mm; }
+  .fig-cap { font-size: 9pt; color: #475569; margin-top: 4px; font-style: italic; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; color: #0f172a; }
+</style></head><body>
+<div class="header">
+  <div class="kicker">Laporan Praktikum Data Science — Modul 5</div>
+  <h1>Hyperparameter Tuning and Model Optimization</h1>
+  <p class="sub">Proyek: Crop Recommendation AI (<code>crop_recommendation.csv</code>)</p>
+</div>
+<table class="meta">
+  <tr><td>Nama Mahasiswa</td><td>[ISI NAMA LENGKAP]</td></tr>
+  <tr><td>NIM</td><td>[ISI NIM]</td></tr>
+  <tr><td>Kelas / Program Studi</td><td>[ISI KELAS / PRODI]</td></tr>
+  <tr><td>Lingkungan Eksekusi</td><td>Ubuntu 24.04.5 LTS (WSL2) — Python 3.12.3 (<code>.venv</code>), CPU</td></tr>
+  <tr><td>Notebook</td><td><code>notebooks/Modul_5_Hyperparameter_Tuning_Optimization.ipynb</code></td></tr>
+</table>
+
+<h2>1. Kandidat Model &amp; Search Space</h2>
+<p>Berdasarkan <code>reports/model_comparison_cv.csv</code> dari Modul 4, kandidat terbaik adalah <strong>Random Forest</strong> (mean CV F1 macro <strong>0,994292</strong>). Tuning dilakukan menggunakan <code>GridSearchCV</code> dengan <code>StratifiedKFold(n_splits=5, shuffle=True, random_state=42)</code> dan metrik <code>f1_macro</code> hanya pada <code>X_train</code> (1.760 sampel) dan <code>y_train</code>.</p>
+<table>
+  <thead><tr><th>Hyperparameter</th><th>Kandidat Nilai</th><th>Jumlah</th></tr></thead>
+  <tbody>
+    <tr><td><code>model__n_estimators</code></td><td><code>[100, 200]</code></td><td>2</td></tr>
+    <tr><td><code>model__max_depth</code></td><td><code>[None, 15]</code></td><td>2</td></tr>
+    <tr><td><code>model__min_samples_split</code></td><td><code>[2, 5]</code></td><td>2</td></tr>
+    <tr><td><code>model__min_samples_leaf</code></td><td><code>[1, 2]</code></td><td>2</td></tr>
+    <tr><td colspan="2"><strong>Total Kombinasi &amp; Fit CV (5-fold)</strong></td><td><strong>16 kombinasi (80 fit + 1 refit)</strong></td></tr>
+  </tbody>
+</table>
+
+<h2>2. Hasil GridSearchCV (10 Konfigurasi Teratas)</h2>
+<p>Konfigurasi terbaik memperoleh <code>best_cv_f1_macro = 0.996002</code> dengan <code>best_params_</code>: <code>n_estimators=200</code>, <code>max_depth=None</code>, <code>min_samples_split=5</code>, <code>min_samples_leaf=1</code>.</p>
+<table class="num">
+  <thead><tr><th>Rank</th><th>Mean CV F1</th><th>Std CV</th><th>Mean Fit Time</th><th style="text-align:left">Params</th></tr></thead>
+  <tbody><tr><td>1</td><td>0.996002</td><td>0.004981</td><td>0.721s</td><td style='text-align:left'><code>{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__min_samples_split': 5, 'model__n_estimators': 200}</code></td></tr>
+<tr><td>1</td><td>0.996002</td><td>0.004981</td><td>0.695s</td><td style='text-align:left'><code>{'model__max_depth': 15, 'model__min_samples_leaf': 1, 'model__min_samples_split': 5, 'model__n_estimators': 200}</code></td></tr>
+<tr><td>3</td><td>0.994861</td><td>0.005237</td><td>0.340s</td><td style='text-align:left'><code>{'model__max_depth': 15, 'model__min_samples_leaf': 1, 'model__min_samples_split': 5, 'model__n_estimators': 100}</code></td></tr>
+<tr><td>4</td><td>0.994292</td><td>0.004782</td><td>0.811s</td><td style='text-align:left'><code>{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__min_samples_split': 2, 'model__n_estimators': 200}</code></td></tr>
+<tr><td>4</td><td>0.994292</td><td>0.004782</td><td>0.640s</td><td style='text-align:left'><code>{'model__max_depth': 15, 'model__min_samples_leaf': 1, 'model__min_samples_split': 2, 'model__n_estimators': 200}</code></td></tr>
+<tr><td>6</td><td>0.994292</td><td>0.005117</td><td>0.334s</td><td style='text-align:left'><code>{'model__max_depth': 15, 'model__min_samples_leaf': 1, 'model__min_samples_split': 2, 'model__n_estimators': 100}</code></td></tr>
+<tr><td>7</td><td>0.994282</td><td>0.006002</td><td>0.398s</td><td style='text-align:left'><code>{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__min_samples_split': 5, 'model__n_estimators': 100}</code></td></tr>
+<tr><td>8</td><td>0.993703</td><td>0.006140</td><td>0.450s</td><td style='text-align:left'><code>{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__min_samples_split': 2, 'model__n_estimators': 100}</code></td></tr>
+<tr><td>9</td><td>0.993136</td><td>0.006684</td><td>0.529s</td><td style='text-align:left'><code>{'model__max_depth': 15, 'model__min_samples_leaf': 2, 'model__min_samples_split': 5, 'model__n_estimators': 200}</code></td></tr>
+<tr><td>9</td><td>0.993136</td><td>0.006684</td><td>0.659s</td><td style='text-align:left'><code>{'model__max_depth': None, 'model__min_samples_leaf': 2, 'model__min_samples_split': 5, 'model__n_estimators': 200}</code></td></tr></tbody>
+</table>
+
+<h2>3. Evaluasi Akhir Test Set &amp; Perbandingan Modul 4 vs Modul 5</h2>
+<table class="num">
+  <thead><tr><th>Tahap</th><th>Model</th><th>Accuracy</th><th>Precision Macro</th><th>Recall Macro</th><th>F1 Macro</th></tr></thead>
+  <tbody>
+    <tr><td>Modul 4 — default</td><td>Random Forest</td><td>0.995455</td><td>0.995671</td><td>0.995455</td><td>0.995452</td></tr>
+    <tr><td>Modul 5 — tuned</td><td>Random Forest</td><td>0.995455</td><td>0.995671</td><td>0.995455</td><td>0.995452</td></tr>
+  </tbody>
+</table>
+<div class="fig fig-tall"><img src="figures/m5_fig_1.png"><div class="fig-cap">Gambar 1. Confusion matrix Tuned Random Forest pada 440 data uji.</div></div>
+<p><strong>Pembahasan &amp; Kesimpulan:</strong> Nilai CV F1 macro meningkat dari <strong>0,994292</strong> menjadi <strong>0,996002</strong> (+0,001710). Pada test set independen (440 sampel), seluruh metrik tetap sama (<code>accuracy = 0,9955</code>, <code>f1_macro = 0,9955</code>) dengan pola kesalahan identik (1 <code>blackgram</code> &rarr; <code>maize</code>, 1 <code>rice</code> &rarr; <code>jute</code>), menunjukkan model default pada Modul 4 sudah kompetitif pada ukuran data uji ini. Tidak ada <em>data leakage</em> karena <code>X_test</code> baru dipakai satu kali setelah <code>best_estimator_</code> ditetapkan.</p>
+</body></html>

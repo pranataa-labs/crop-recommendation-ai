@@ -1,0 +1,2 @@
+selected_model,accuracy,precision_macro,recall_macro,f1_macro,n_train,n_test,random_state
+Random Forest,0.9954545454545455,0.9956709956709957,0.9954545454545454,0.9954517027687758,1760,440,42
